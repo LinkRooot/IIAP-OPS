@@ -1,0 +1,6 @@
+{
+  "name": "IIAP Personnel Management System",
+  "description": "Offline-first Employee Data Entry & Personnel Strength Management System for Airport Security Force Station Operations (IIAP).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
