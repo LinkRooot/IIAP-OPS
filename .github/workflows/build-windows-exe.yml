@@ -33,7 +33,7 @@ jobs:
       - name: Install Electron & electron-builder
         run: npm install --no-save electron electron-builder
 
-      - name: Build Windows NSIS & Portable EXE
+            - name: Build Windows installer and portable EXE
         run: npx electron-builder --win --x64 --config electron-builder.yml
 
       - name: Upload Windows EXE artifacts
