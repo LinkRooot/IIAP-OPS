@@ -1,49 +1,49 @@
 
-name: Build Windows EXE
-
-on:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  build-windows:
-    name: Build OPSIUM IIAP
-    runs-on: windows-latest
-    timeout-minutes: 60
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies using Bun
-        run: bun install --frozen-lockfile --trust
-
-      - name: Build frontend
-        run: bun run build
-
-      - name: Build backend
-        run: node scripts/build-server.mjs
-
-      - name: Install Electron and Builder
-        run: bun add --no-save electron electron-builder
-
-      - name: Build Windows EXE
-        run: bunx electron-builder --win --x64 --config electron-builder.yml
-
-      - name: Upload Windows EXE files
-        uses: actions/upload-artifact@v4
-        with:
-          name: OPSIUM-IIAP-Windows-EXE
-          path: release/*.exe
-          if-no-files-found: error
-          retention-days: 14
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "tsx server.ts",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/multer": "^2.3.0",
+    "@types/pdfkit": "^0.17.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "argon2": "^0.45.2",
+    "better-sqlite3": "^13.2.0",
+    "cookie-parser": "^1.4.7",
+    "docx": "^9.15.4",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "multer": "^2.5.0",
+    "pdfkit": "^0.20.2",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^8.3.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
+  }
+}
