@@ -1,0 +1,56 @@
+appId: com.opsium.iiap.personnel
+productName: OPSIUM IIAP
+copyright: Airports Security Force (IIAP)
+extraMetadata:
+  main: electron/main.cjs
+  version: "1.0.0"
+directories:
+  output: release
+files:
+  - electron/**/*
+  - dist/**/*
+  - dist-server/**/*
+  - package.json
+  - node_modules/**/*
+  - "!node_modules/vite/**/*"
+  - "!node_modules/esbuild/**/*"
+  - "!node_modules/@esbuild/**/*"
+  - "!node_modules/typescript/**/*"
+  - "!node_modules/tsx/**/*"
+  - "!node_modules/@vitejs/**/*"
+  - "!node_modules/@tailwindcss/**/*"
+  - "!node_modules/tailwindcss/**/*"
+  - "!node_modules/autoprefixer/**/*"
+  - "!node_modules/@types/**/*"
+  - "!data/**/*"
+  - "!backups/**/*"
+  - "!**/*.map"
+asar: true
+asarUnpack:
+  - dist/**/*
+  - dist-server/**/*
+  - node_modules/better-sqlite3/**/*
+  - node_modules/argon2/**/*
+  - node_modules/pdfkit/**/*
+  - "**/*.node"
+win:
+  # Optional: place a valid 256x256 Windows .ico at build/icon.ico and uncomment:
+  # icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: OPSIUM IIAP
+  artifactName: OPSIUM-IIAP-Setup-${version}.${ext}
+portable:
+  artifactName: OPSIUM-IIAP-Portable-${version}.${ext}
+npmRebuild: true

@@ -3,7 +3,9 @@ import fs from 'fs';
 import path from 'path';
 import argon2 from 'argon2';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.APP_DATA_DIR
+  ? path.resolve(process.env.APP_DATA_DIR)
+  : path.resolve(process.cwd(), 'data');
 const KEY_FILE = path.join(DATA_DIR, '.master.key');
 const ENCRYPTED_PREFIX = 'enc:v1:';
 

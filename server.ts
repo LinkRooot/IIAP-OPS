@@ -2,8 +2,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import path from 'path';
 import fs from 'fs';
-import { createServer as createViteServer } from 'vite';
-import { ensureDefaultAdminUser, getAppSettings, getDb } from './server/db.ts';
+import { closeDb, ensureDefaultAdminUser, getAppSettings, getDb } from './server/db.ts';
 import { getMasterKey } from './server/crypto.ts';
 import { authRouter } from './server/routes/auth.ts';
 import { settingsRouter } from './server/routes/settings.ts';
@@ -20,7 +19,8 @@ async function startServer() {
   await ensureDefaultAdminUser();
 
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT || 3000);
+  const HOST = process.env.HOST || '0.0.0.0';
 
   app.use(express.json({ limit: '25mb' }));
   app.use(express.urlencoded({ extended: true, limit: '25mb' }));
@@ -39,7 +39,7 @@ async function startServer() {
   app.use('/api', personnelRouter);
 
   // Automatic scheduled local backup scheduler (runs offline in background)
-  setInterval(async () => {
+  const backupTimer = setInterval(async () => {
     try {
       const settings = getAppSettings();
       if (!settings.auto_backup_enabled) return;
@@ -54,13 +54,16 @@ async function startServer() {
   }, 15 * 60 * 1000);
 
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(process.cwd(), 'dist');
+    const distDir = process.env.STATIC_DIR
+      ? path.resolve(process.env.STATIC_DIR)
+      : path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       const indexFile = path.join(distDir, 'index.html');
@@ -72,9 +75,24 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`IIAP Personnel Management System listening on http://0.0.0.0:${PORT}`);
+  const server = app.listen(PORT, HOST, () => {
+    console.log(`IIAP Personnel Management System listening on http://${HOST}:${PORT}`);
   });
+
+  const shutdown = () => {
+    clearInterval(backupTimer);
+    server.close(() => {
+      closeDb();
+      process.exit(0);
+    });
+    setTimeout(() => {
+      closeDb();
+      process.exit(0);
+    }, 3000).unref();
+  };
+
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
 startServer().catch((err) => {

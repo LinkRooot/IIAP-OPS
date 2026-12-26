@@ -10,10 +10,14 @@ import {
 } from '../src/types/personnel.ts';
 import { decryptField, encryptField, hashPassword } from './crypto.ts';
 
-export const DATA_DIR = path.resolve(process.cwd(), 'data');
+export const DATA_DIR = process.env.APP_DATA_DIR
+  ? path.resolve(process.env.APP_DATA_DIR)
+  : path.resolve(process.cwd(), 'data');
 export const DB_PATH = path.join(DATA_DIR, 'iiap_personnel.db');
 export const PHOTOS_DIR = path.join(DATA_DIR, 'photos');
-export const DEFAULT_BACKUP_DIR = path.resolve(process.cwd(), 'backups');
+export const DEFAULT_BACKUP_DIR = process.env.APP_BACKUP_DIR
+  ? path.resolve(process.env.APP_BACKUP_DIR)
+  : path.resolve(process.cwd(), 'backups');
 
 let dbInstance: Database.Database | null = null;
 
