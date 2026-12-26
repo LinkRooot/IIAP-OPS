@@ -1,0 +1,46 @@
+
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build OPSIUM IIAP for Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install project dependencies
+        run: npm install
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Build local backend
+        run: node scripts/build-server.mjs
+
+      - name: Install Electron and Electron Builder
+        run: npm install --no-save electron electron-builder
+
+      - name: Build Windows installer and portable EXE
+        run: npx electron-builder --win --x64 --config electron-builder.yml
+
+      - name: Upload Windows EXE files
+        uses: actions/upload-artifact@v4
+        with:
+          name: IIAP-OPS-Windows-EXE
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 14
